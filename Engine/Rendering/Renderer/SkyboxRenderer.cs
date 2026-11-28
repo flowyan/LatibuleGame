@@ -1,5 +1,4 @@
-﻿using Engine.Core.ECS;
-using Engine.Data;
+﻿using Engine.Data;
 using Engine.Data.Cubemaps;
 using Engine.Data.Shaders;
 using Engine.Rendering.Helpers;

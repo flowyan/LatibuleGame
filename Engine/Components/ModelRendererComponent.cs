@@ -1,5 +1,5 @@
 ﻿using Assimp;
-using Engine.Core.ECS;
+using Engine.Core.ComponentSystem;
 using Engine.Rendering.Renderer;
 using OpenTK.Windowing.Common;
 

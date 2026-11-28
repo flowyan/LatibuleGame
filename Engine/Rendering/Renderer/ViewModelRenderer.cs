@@ -1,5 +1,5 @@
 ﻿using Assimp;
-using Engine.Core.ECS;
+using Engine.Core.ComponentSystem;
 using OpenTK.Graphics.OpenGL4;
 using OpenTK.Mathematics;
 using Vector3 = OpenTK.Mathematics.Vector3;

@@ -4,7 +4,7 @@ using Editor.Windows;
 using Engine;
 using Engine.Audio;
 using Engine.Core;
-using Engine.Core.ECS;
+using Engine.Core.ComponentSystem;
 using Engine.Core.Types;
 using Engine.Utilities;
 using Engine.Windowing;

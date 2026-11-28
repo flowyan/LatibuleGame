@@ -1,5 +1,5 @@
 ﻿using Engine.Core;
-using Engine.Core.ECS;
+using Engine.Core.ComponentSystem;
 using Engine.Rendering.Helpers;
 using Engine.Rendering.Renderer;
 using JoltPhysicsSharp;

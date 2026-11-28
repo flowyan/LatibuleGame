@@ -14,11 +14,11 @@ using SixLabors.ImageSharp.PixelFormats;
 
 namespace Engine.Windowing;
 
-public class EngineAppWindow : SDL.IMainCallbacks<EngineAppWindow>, IDisposable
+public class EngineAppWindow(SDLNativeWindowSettings settings) : SDL.IMainCallbacks<EngineAppWindow>, IDisposable
 {
     public static Func<EngineAppWindow>? CreateGame { get; set; }
     public static IntPtr WindowPtr { get; protected set; }
-    
+
     public static ImGuiSDL3 ImGuiSdl3Platform;
     public static ImGuiGLRenderer ImGuiRenderer;
 
@@ -34,7 +34,7 @@ public class EngineAppWindow : SDL.IMainCallbacks<EngineAppWindow>, IDisposable
             SDL.SetHint(SDL.Hints.MainCallbackRate, _targetFps.ToString());
         }
     }
-    
+
     private CursorState _cursorState = CursorState.Grabbed;
 
     public CursorState CursorState
@@ -65,12 +65,12 @@ public class EngineAppWindow : SDL.IMainCallbacks<EngineAppWindow>, IDisposable
     private double _lastFrameTime;
     private bool _disposed;
 
-    private string _title;
-    private readonly string? _iconPath;
-
+    private string _title = settings.Title;
+    private readonly string? _iconPath = settings.IconPath;
+    
     // Both of these are used to cache the size and location of the window before going into full screen mode.
     // When getting out of full screen mode, the location and size will be set to these value in all states other then minimized.
-    private Vector2i _cachedWindowClientSize;
+    private Vector2i _cachedWindowClientSize = settings.ClientSize;
     private Vector2i _cachedWindowLocation;
 
     /// <summary>
@@ -175,7 +175,7 @@ public class EngineAppWindow : SDL.IMainCallbacks<EngineAppWindow>, IDisposable
         }
         set => SDL.SetWindowSize(WindowPtr, value.X, value.Y);
     }
-    
+
     public unsafe void SetIcon(string path)
     {
         using var image = SixLabors.ImageSharp.Image.Load<Rgba32>(Path.Combine(AppContext.BaseDirectory, path));
@@ -207,11 +207,11 @@ public class EngineAppWindow : SDL.IMainCallbacks<EngineAppWindow>, IDisposable
     {
         if (!SDL.Init(SDL.InitFlags.Video | SDL.InitFlags.Audio))
             throw new InvalidOperationException($"SDL init failed: {SDL.GetError()}");
-        
+
         TargetFps = _targetFps;
 
-        SetGLAttribute(SDL.GLAttr.ContextMajorVersion, 4);
-        SetGLAttribute(SDL.GLAttr.ContextMinorVersion, 6);
+        SetGLAttribute(SDL.GLAttr.ContextMajorVersion, settings.APIVersion.Major);
+        SetGLAttribute(SDL.GLAttr.ContextMinorVersion, settings.APIVersion.Minor);
         SetGLAttribute(SDL.GLAttr.ContextProfileMask, (int)SDL.GLProfile.Core);
         SetGLAttribute(
             SDL.GLAttr.ContextFlags,
@@ -229,10 +229,10 @@ public class EngineAppWindow : SDL.IMainCallbacks<EngineAppWindow>, IDisposable
             SDL.WindowFlags.OpenGL |
             SDL.WindowFlags.Resizable |
             SDL.WindowFlags.HighPixelDensity);
-
+        
         if (WindowPtr == IntPtr.Zero)
             throw new InvalidOperationException($"SDL window creation failed: {SDL.GetError()}");
-        
+
         if (_iconPath is not null)
             SetIcon(_iconPath);
 
@@ -248,7 +248,7 @@ public class EngineAppWindow : SDL.IMainCallbacks<EngineAppWindow>, IDisposable
 
         SDL.GetWindowSizeInPixels(WindowPtr, out var width, out var height);
         GL.Viewport(0, 0, width, height);
-        
+
         ApplyCursorState();
     }
 
@@ -302,13 +302,6 @@ public class EngineAppWindow : SDL.IMainCallbacks<EngineAppWindow>, IDisposable
         LoadBindings("OpenGL4");
     }
 
-    public EngineAppWindow(SDLNativeWindowSettings settings)
-    {
-        _title = settings.Title;
-        _cachedWindowClientSize = settings.ClientSize;
-        _iconPath = settings.IconPath;
-    }
-
     public static SDL.AppResult AppInit(
         out EngineAppWindow? appState,
         string[] args)
@@ -327,12 +320,12 @@ public class EngineAppWindow : SDL.IMainCallbacks<EngineAppWindow>, IDisposable
             // Context and platform first, so OnLoad can use ImGui
             var context = ImGui.CreateContext();
             ImGui.SetCurrentContext(context);
-            ImGuiSdl3Platform = new (WindowPtr, IntPtr.Zero);
+            ImGuiSdl3Platform = new(WindowPtr, IntPtr.Zero);
 
             appState.OnLoad(); // add custom ImGui fonts here
 
             // After OnLoad, because this builds the font atlas
-            ImGuiRenderer = new ();
+            ImGuiRenderer = new();
 
             // Don't count load time in the first frame
             appState._lastFrameTime = appState._clock.Elapsed.TotalSeconds;
@@ -398,7 +391,7 @@ public class EngineAppWindow : SDL.IMainCallbacks<EngineAppWindow>, IDisposable
     {
         Input.HandleEvent(ref @event);
         ImGuiSdl3Platform.ProcessEvent(@event);
-        
+
         switch ((SDL.EventType)@event.Type)
         {
             case SDL.EventType.WindowPixelSizeChanged:
@@ -417,7 +410,7 @@ public class EngineAppWindow : SDL.IMainCallbacks<EngineAppWindow>, IDisposable
                 return SDL.AppResult.Continue;
         }
     }
-    
+
     protected virtual void OnLoad()
     {
     }
@@ -460,7 +453,7 @@ public class EngineAppWindow : SDL.IMainCallbacks<EngineAppWindow>, IDisposable
             return;
 
         _disposed = true;
-        
+
         // These are null if startup failed part way
         ImGuiRenderer?.Dispose();
         ImGuiSdl3Platform?.Dispose();

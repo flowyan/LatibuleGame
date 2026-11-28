@@ -1,4 +1,4 @@
-﻿using Engine.Core.ECS;
+﻿using Engine.Core.ComponentSystem;
 using Engine.Data;
 using Engine.Data.Shaders;
 using Engine.Rendering.Helpers;

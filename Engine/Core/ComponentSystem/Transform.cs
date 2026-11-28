@@ -1,6 +1,6 @@
 ﻿using OpenTK.Mathematics;
 
-namespace Engine.Core.ECS;
+namespace Engine.Core.ComponentSystem;
 
 public class Transform
 {

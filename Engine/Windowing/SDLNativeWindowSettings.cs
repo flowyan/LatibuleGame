@@ -44,5 +44,5 @@ public class SDLNativeWindowSettings
     /// as the versioning of OpenGL and OpenGL ES do not match.
     /// </para>
     /// </remarks>
-    public Version APIVersion { get; set; } = new Version(3, 3);
+    public Version APIVersion { get; init; } = new(4, 1);
 }

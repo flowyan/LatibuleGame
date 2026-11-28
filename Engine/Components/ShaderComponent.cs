@@ -1,4 +1,4 @@
-﻿using Engine.Core.ECS;
+﻿using Engine.Core.ComponentSystem;
 using Engine.Rendering;
 
 namespace Engine.Components;

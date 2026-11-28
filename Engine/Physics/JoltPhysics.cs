@@ -446,7 +446,7 @@ public class JoltPhysics : IDisposable
 
     protected virtual void OnContactAdded(PhysicsSystem system, in Body body1, in Body body2, in ContactManifold manifold, ref ContactSettings settings)
     {
-        LogDebug($"A contact was added between body {body1.ID} and body {body2.ID}");
+        // LogDebug($"A contact was added between body {body1.ID} and body {body2.ID}");
     }
 
     protected virtual void OnContactPersisted(PhysicsSystem system, in Body body1, in Body body2, in ContactManifold manifold, ref ContactSettings settings)
@@ -458,17 +458,17 @@ public class JoltPhysics : IDisposable
 
     protected virtual void OnContactRemoved(PhysicsSystem system, ref SubShapeIDPair subShapePair)
     {
-        LogDebug($"A contact was removed between body {subShapePair.Body1ID} and body {subShapePair.Body2ID}");
+        // LogDebug($"A contact was removed between body {subShapePair.Body1ID} and body {subShapePair.Body2ID}");
     }
 
     protected virtual void OnBodyActivated(PhysicsSystem system, in BodyID bodyID, ulong bodyUserData)
     {
-        LogDebug($"A body woke up with ID {bodyID}");
+        // LogDebug($"A body woke up with ID {bodyID}");
     }
 
     protected virtual void OnBodyDeactivated(PhysicsSystem system, in BodyID bodyID, ulong bodyUserData)
     {
-        LogDebug($"A body went to sleep with ID {bodyID}");
+        // LogDebug($"A body went to sleep with ID {bodyID}");
     }
 
     #endregion

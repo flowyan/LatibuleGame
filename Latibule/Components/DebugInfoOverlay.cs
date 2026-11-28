@@ -1,7 +1,7 @@
 ﻿using System.Text;
 using Engine;
 using Engine.Core;
-using Engine.Core.ECS;
+using Engine.Core.ComponentSystem;
 using Engine.Core.Types;
 using Engine.Data;
 using Engine.Rendering;

@@ -1,7 +1,7 @@
 ﻿using Engine.Rendering;
 using OpenTK.Graphics.OpenGL;
 
-namespace Engine.Core.ECS;
+namespace Engine.Core.ComponentSystem;
 
 public class MeshComponent : BaseComponent
 {

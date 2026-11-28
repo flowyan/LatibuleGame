@@ -1,5 +1,5 @@
 ﻿using Engine.Components;
-using Engine.Core.ECS;
+using Engine.Core.ComponentSystem;
 using Engine.Core.Types;
 using Engine.Data;
 using Latibule.Data.Texture;

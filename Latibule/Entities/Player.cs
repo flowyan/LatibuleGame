@@ -1,6 +1,6 @@
 using Engine;
 using Engine.Core;
-using Engine.Core.ECS;
+using Engine.Core.ComponentSystem;
 using Engine.Physics;
 using Engine.Utilities;
 using JoltPhysicsSharp;

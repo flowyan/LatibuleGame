@@ -3,7 +3,7 @@ using Engine.Utilities;
 using JoltPhysicsSharp;
 using OpenTK.Windowing.Common;
 
-namespace Engine.Core.ECS;
+namespace Engine.Core.ComponentSystem;
 
 public class GameObject : IDisposable
 {

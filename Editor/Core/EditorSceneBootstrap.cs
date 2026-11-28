@@ -2,7 +2,7 @@
 using Engine;
 using Engine.Components;
 using Engine.Core;
-using Engine.Core.ECS;
+using Engine.Core.ComponentSystem;
 using Engine.Core.Types;
 using Engine.Data;
 using Engine.Data.Shaders;

@@ -1,4 +1,4 @@
-﻿using Engine.Core.ECS;
+﻿using Engine.Core.ComponentSystem;
 using Engine.Rendering;
 using Latibule.Entities;
 using OpenTK.Windowing.Common;

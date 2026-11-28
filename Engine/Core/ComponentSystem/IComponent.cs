@@ -1,7 +1,7 @@
 ﻿using Engine.Rendering;
 using OpenTK.Windowing.Common;
 
-namespace Engine.Core.ECS;
+namespace Engine.Core.ComponentSystem;
 
 public interface IComponent : IDisposable
 {

@@ -1,7 +1,7 @@
 ﻿// https://gitlab.acidiclight.dev/sociallydistant/sociallydistant/-/blob/master/vendor/FontStashSharp/samples/FontStashSharp.Samples.OpenTK/Platform/Renderer.cs
 
 using Engine.Core;
-using Engine.Core.ECS;
+using Engine.Core.ComponentSystem;
 using Engine.Core.Types;
 using Engine.Data;
 using Engine.Data.Shaders;
