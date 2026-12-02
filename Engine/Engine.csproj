@@ -17,6 +17,10 @@
       <PackageReference Include="SDL3-CS" Version="3.4.20" />
       <PackageReference Include="SDL3-CS.Linux" Version="3.4.20" />
       <PackageReference Include="SDL3-CS.Linux.Mixer" Version="3.2.4.15" />
+      <PackageReference Include="SDL3-CS.MacOS" Version="3.4.20" />
+      <PackageReference Include="SDL3-CS.MacOS.Mixer" Version="3.2.4.15" />
+      <PackageReference Include="SDL3-CS.Windows" Version="3.4.20" />
+      <PackageReference Include="SDL3-CS.Windows.Mixer" Version="3.2.4.15" />
       <PackageReference Include="SixLabors.ImageSharp" Version="4.1.4" />
       <PackageReference Include="SteamAudio.NET" Version="4.6.1" />
     </ItemGroup>
@@ -33,10 +37,9 @@
             <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
             <Link>%(RecursiveDir)%(Filename)%(Extension)</Link>
         </None>
+        <None Include="lib\steamaudio\osx\**\*">
+            <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+            <Link>%(RecursiveDir)%(Filename)%(Extension)</Link>
+        </None>
     </ItemGroup>
-
-    <ItemGroup>
-      <Folder Include="Core\Fgui\" />
-    </ItemGroup>
-
 </Project>

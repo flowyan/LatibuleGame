@@ -3,6 +3,7 @@
 using System.ComponentModel;
 using System.Diagnostics;
 using System.Reflection;
+using System.Runtime.InteropServices;
 using Engine.Core;
 using Engine.Core.ImGuiNet;
 using ImGuiNET;
@@ -210,8 +211,19 @@ public class EngineAppWindow(SDLNativeWindowSettings settings) : SDL.IMainCallba
 
         TargetFps = _targetFps;
 
-        SetGLAttribute(SDL.GLAttr.ContextMajorVersion, settings.APIVersion.Major);
-        SetGLAttribute(SDL.GLAttr.ContextMinorVersion, settings.APIVersion.Minor);
+        // macOS doesn't support > OpenGL 4.1
+        if (RuntimeInformation.IsOSPlatform(OSPlatform.OSX) && settings.APIVersion is { Major: 4, Minor: > 1 })
+        {
+            Logger.LogWarning("Detected running on macOS, setting OpenGL version to 4.1");
+            SetGLAttribute(SDL.GLAttr.ContextMajorVersion, 4);
+            SetGLAttribute(SDL.GLAttr.ContextMinorVersion, 1);
+        }
+        else
+        {
+            SetGLAttribute(SDL.GLAttr.ContextMajorVersion, settings.APIVersion.Major);
+            SetGLAttribute(SDL.GLAttr.ContextMinorVersion, settings.APIVersion.Minor);
+        }
+        
         SetGLAttribute(SDL.GLAttr.ContextProfileMask, (int)SDL.GLProfile.Core);
         SetGLAttribute(
             SDL.GLAttr.ContextFlags,

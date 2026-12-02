@@ -18,18 +18,6 @@ struct DirLight {
     vec3 specular;
 };
 uniform DirLight dirLight;
-//This is our pointlight where we need the position aswell as the constants defining the attenuation of the light.
-struct PointLight {
-    vec3 position;
-
-    float constant;
-    float linear;
-    float quadratic;
-
-    vec3 ambient;
-    vec3 diffuse;
-    vec3 specular;
-};
 
 // This is our point light where we need the position as well as the constants defining the attenuation of the light
 struct PointLight {

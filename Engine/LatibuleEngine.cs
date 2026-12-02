@@ -13,6 +13,7 @@ using Engine.Windowing;
 using ImGuiNET;
 using OpenTK.Graphics.OpenGL4;
 using OpenTK.Windowing.Common;
+using SDL3;
 using static Engine.Core.Logger;
 
 namespace Engine;
@@ -114,6 +115,12 @@ public class LatibuleEngine : EngineAppWindow
 
     private void SetupGLDebug()
     {
+        if (!SDL.GLExtensionSupported("GL_KHR_debug")) // false on macOS
+        {
+            LogInfo("GL_KHR_debug not available, skipping GL debug output");
+            return;
+        }
+        
         // call once after context creation
         GL.Enable(EnableCap.DebugOutput);
         GL.Enable(EnableCap.DebugOutputSynchronous);

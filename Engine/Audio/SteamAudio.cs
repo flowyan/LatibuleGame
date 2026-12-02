@@ -1,4 +1,5 @@
 ﻿using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
 using Engine.Core;
 using OpenTK.Mathematics;
 using SteamAudio;
@@ -20,6 +21,8 @@ public static unsafe class SteamAudio
     private static Vector3 _listenerPos;
     private static Vector3 _listenerForward;
     private static Vector3 _listenerUp;
+    
+    private static bool _ready;
 
     public static void SetListenerPosition(Vector3 pos, Vector3 forward, Vector3 up)
     {
@@ -30,6 +33,15 @@ public static unsafe class SteamAudio
 
     public static void PrepareSteamAudio()
     {
+        // top of PrepareSteamAudio()
+        if (OperatingSystem.IsMacOS())
+        {
+            NativeLibrary.SetDllImportResolver(typeof(IPL).Assembly, (name, _, _) =>
+                name == "phonon.dll"
+                    ? NativeLibrary.Load(Path.Combine(AppContext.BaseDirectory, "libphonon.dylib"))
+                    : IntPtr.Zero);
+        }
+        
         var contextSettings = new IPL.ContextSettings { Version = IPL.Version };
         IPL.ContextCreate(in contextSettings, out iplContext);
 
@@ -49,13 +61,16 @@ public static unsafe class SteamAudio
             Type = IPL.DistanceAttenuationModelType.Default,
         };
 
+        _ready = true;
         Logger.LogInfo("SteamAudio is ready!");
     }
 
     public static void UnloadSteamAudio()
     {
+        if (!_ready) return;
         IPL.HrtfRelease(ref iplHrtf);
         IPL.ContextRelease(ref iplContext);
+        _ready = false;
     }
 
     public sealed class Voice : IDisposable
