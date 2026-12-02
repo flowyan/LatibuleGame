@@ -25,7 +25,7 @@ public class Asseteer(AsseteerPaths paths)
     private static readonly Dictionary<string, Texture2D> LoadedTextures = [];
     private static readonly Dictionary<string, CubemapTexture> LoadedCubemaps = [];
 
-    private static readonly Dictionary<string, IntPtr> LoadedSoundsList = [];
+    internal static readonly Dictionary<string, IntPtr> LoadedSoundsList = [];
     private static readonly Dictionary<string, Shader> LoadedShaders = [];
     private static readonly Dictionary<string, Scene> LoadedModels = [];
 
@@ -351,15 +351,22 @@ public class Asseteer(AsseteerPaths paths)
     }
 
     public static void PlaySound<TEnum>(TEnum soundAsset, float volume = 1f, bool randomPitch = false)
-        where TEnum : struct, Enum
     {
+        if (soundAsset == null) throw new ArgumentNullException(nameof(soundAsset));
         var folder = typeof(TEnum).Name.ToLowerInvariant();
         var file = soundAsset.ToString();
-        var soundName = $"{folder}/{file}";
+        var soundPath = $"{folder}/{file}";
 
-        if (!LoadedSoundsList.TryGetValue(soundName, out var loadedAudio))
+        PlaySoundByString(soundPath, volume, randomPitch);
+    }
+    
+    public static void PlaySoundByString(string soundPath, float volume = 1f, bool randomPitch = false)
+    {
+        if (soundPath == null) throw new ArgumentNullException(nameof(soundPath));
+
+        if (!LoadedSoundsList.TryGetValue(soundPath, out var loadedAudio))
         {
-            LogError($"Sound '{soundName}' was not found.");
+            LogError($"Sound '{soundPath}' was not found.");
             return;
         }
 
@@ -372,7 +379,6 @@ public class Asseteer(AsseteerPaths paths)
         }
 
         AudioEngine.PlayAudio(loadedAudio, volume, pitch);
-        // AudioEngine.PendingAudios.Add(loadedAudio);
     }
 
     // public static void PlaySteamAudioSound<TEnum>(TEnum soundAsset, Vector3 soundPosition, float volume = 0.5f)

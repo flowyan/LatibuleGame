@@ -21,7 +21,7 @@ public class LatibuleEngine : EngineAppWindow
 {
     public static readonly bool IS_EDITOR = Environment.GetEnvironmentVariable("MALLET_INSTANCE") is not null;
 
-    private static Asseteer Asseteer { get; } = new(new AsseteerPaths(
+    private static Asseteer AsseteerInstance { get; } = new(new AsseteerPaths(
         Metadata.ASSETS_ROOT_DIRECTORY,
         Metadata.ASSETS_TEXTURE_PATH,
         Metadata.ASSETS_SOUND_PATH,
@@ -55,11 +55,11 @@ public class LatibuleEngine : EngineAppWindow
         SetupGLDebug();
 
         OnSetupImGui();
-        
+
         AudioEngine.Initialize();
         Audio.SteamAudio.PrepareSteamAudio();
-        
-        Asseteer.LoadAssets();
+
+        AsseteerInstance.LoadAssets();
 
         Physics.SetupJoltPhysics();
 
@@ -70,7 +70,7 @@ public class LatibuleEngine : EngineAppWindow
     {
         if (!Asseteer.Loaded) return;
         base.OnUpdateFrame(args);
-        
+
         EngineStateManager.Update(this);
     }
 
@@ -78,7 +78,7 @@ public class LatibuleEngine : EngineAppWindow
     {
         base.OnRenderFrame(args);
         AudioEngine.Update();
-        
+
         GL.ClearColor(Color.Black);
         GL.Enable(EnableCap.DepthTest);
         GL.Enable(EnableCap.Multisample);

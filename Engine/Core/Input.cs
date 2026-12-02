@@ -11,7 +11,7 @@ public static class Input
     private static readonly HashSet<MouseButton> _mouseDown = new();
     private static readonly HashSet<MouseButton> _mousePressed = new();
     private static readonly HashSet<MouseButton> _mouseReleased = new();
-
+    
     private static readonly List<KeyCombo> _comboPressed = new();
     private static readonly Dictionary<SDL.Scancode, List<Action>> _keyPressed = new();
     private static readonly Dictionary<SDL.Scancode, List<Action>> _keyReleased = new();
@@ -21,6 +21,8 @@ public static class Input
     
     public static float MouseDeltaX { get; private set; }
     public static float MouseDeltaY { get; private set; }
+    public static float MouseWheelX { get; private set; }
+    public static float MouseWheelY { get; private set; }
 
     public static void EndFrame()
     {
@@ -31,6 +33,8 @@ public static class Input
         
         MouseDeltaX = 0;
         MouseDeltaY = 0;
+        MouseWheelX = 0;
+        MouseWheelY = 0;
     }
 
     // Call this from SDLNativeWindow.AppEvent.
@@ -84,12 +88,19 @@ public static class Input
                 MouseDeltaX += @event.Motion.XRel;
                 MouseDeltaY += @event.Motion.YRel;
                 break;
+            
+            case SDL.EventType.MouseWheel:
+                MouseWheelX = @event.Wheel.X;
+                MouseWheelY = @event.Wheel.Y;
+                break;
         }
     }
 
     // Call once per frame, after SDL has processed its events.
     public static void Update()
     {
+        if (EngineStates.IgnoreInput) return;
+        
         foreach (var (key, actions) in _keyPressed)
             if (_keysPressed.Contains(key))
                 foreach (var action in actions)
@@ -127,6 +138,10 @@ public static class Input
     public static bool IsMouseDown(MouseButton button) => _mouseDown.Contains(button);
     public static bool IsMousePressed(MouseButton button) => _mousePressed.Contains(button);
     public static bool IsMouseReleased(MouseButton button) => _mouseReleased.Contains(button);
+    public static bool IsMouseWheelUp() => MouseWheelY > 0;
+    public static bool IsMouseWheelDown() => MouseWheelY < 0;
+    public static bool IsMouseWheelLeft() => MouseWheelX > 0;
+    public static bool IsMouseWheelRight() => MouseWheelX < 0;
 
     public static void BindKeyPressed(SDL.Scancode key, Action action) =>
         KeyAdd(_keyPressed, key, action);

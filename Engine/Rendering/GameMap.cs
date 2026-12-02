@@ -10,6 +10,7 @@ namespace Engine.Rendering;
 public class GameMap
 {
     public List<GameObject> Objects { get; } = [];
+    public List<GameObject> InteractableObjects { get; } = [];
 
     public PointLight?[] Lights { get; set; } = new PointLight?[LightRenderer.MAX_POINT_LIGHTS];
 

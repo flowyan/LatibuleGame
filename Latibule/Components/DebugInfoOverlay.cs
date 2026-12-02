@@ -75,6 +75,7 @@ public class DebugInfoOverlay : BaseComponent
             $"Camera: {LatibuleEngine.Camera.Position}",
             $"Velocity: {LatibuleGame.Player.Velocity}",
             $"Grounded: {LatibuleGame.Player.IsGrounded}",
+            $"Held Object: {LatibuleGame.Player.HeldObject?.EditorName() ??  "None"}",
         ];
 
         var startPosition = new Vector2(5, 0);

@@ -1,4 +1,5 @@
 ﻿using Engine.Data;
+using Engine.Data.Sound;
 using Engine.Rendering;
 using Latibule.Core.Gameplay;
 using Latibule.Core.Types;
@@ -22,7 +23,7 @@ public class ItemMaxwell : IItem
 
     public void Use()
     {
-        Asseteer.PlaySound(Sound.Misc.meow, 0.8f);
+        Asseteer.PlaySound(EngineSounds.Dev.pingas, 0.8f);
     }
 
     public void SecondaryUse()

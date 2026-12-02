@@ -1,6 +1,7 @@
 using Engine;
 using Engine.Core;
 using Engine.Core.ComponentSystem;
+using Engine.Data;
 using Engine.Physics;
 using Engine.Utilities;
 using JoltPhysicsSharp;
@@ -8,10 +9,14 @@ using Latibule.Components;
 using Latibule.Core;
 using Latibule.Core.Gameplay;
 using Latibule.Core.Types;
+using Latibule.Data.Sound;
 using OpenTK.Mathematics;
 using OpenTK.Windowing.Common;
 using SDL3;
 using MouseButton = Engine.Core.MouseButton;
+using Ray = Engine.Physics.Ray;
+using NVector3 = System.Numerics.Vector3;
+using NQuaternion = System.Numerics.Quaternion;
 
 namespace Latibule.Entities;
 
@@ -27,14 +32,18 @@ public class Player : GameObject
 
     private Vector3 CameraPosition => new(RawPosition.X, EyePosition.Y, RawPosition.Z);
     public Character Body { get; private set; }
-
     public static Inventory Inventory { get; set; } = new();
+
+    public GameObject? HeldObject { get; set; }
+    private bool _wasEDown;
 
     // Player dimensions
     private const float Width = 0.6f;
     private const float Height = 1.8f;
     private const float HeightSneak = 1.6f; // Height when sneaking
     private const float Depth = 0.6f;
+
+    private const float InteractRange = 4f;
 
     // Movement properties
     private float _moveSpeed = 6f; // Speed of player movement
@@ -77,7 +86,7 @@ public class Player : GameObject
                 new Vector3(Width / 2, Height / 2, Depth / 2).ToNumerics(),
                 0.05f // the "roundness" of the box shape
             )),
-            Layer = JoltPhysics.Layers.Moving,
+            Layer = JoltPhysics.Layers.Player,
             EnhancedInternalEdgeRemoval = true,
             Mass = 70f,
         };
@@ -129,6 +138,8 @@ public class Player : GameObject
         Input.BindKeyPressed(SDL.Scancode.Alpha8, () => Inventory.SelectedItemIndex = 8);
         Input.BindKeyPressed(SDL.Scancode.Alpha9, () => Inventory.SelectedItemIndex = 9);
         Input.BindKeyPressed(SDL.Scancode.Alpha0, () => Inventory.SelectedItemIndex = -1);
+        
+        Input.BindKeyPressed(SDL.Scancode.E, () => Asseteer.PlaySound(Sound.Player.interact, 0.5f));
     }
 
     public void ToggleNoclip()
@@ -219,6 +230,143 @@ public class Player : GameObject
             Body.SetLinearVelocity(System.Numerics.Vector3.Zero);
             Velocity = Vector3.Zero;
         }
+
+        HandlePickupableObjectInteraction();
+    }
+    
+    private float holdDistance = 3f;
+
+    private void HandlePickupableObjectInteraction()
+    {
+        var bodyInterface = LatibuleEngine.Physics.BodyInterface;
+        var camera = LatibuleEngine.Camera;
+
+        var isEDown = Input.IsKeyDown(SDL.Scancode.E);
+        var justPressed = isEDown && !_wasEDown;
+        _wasEDown = isEDown;
+
+        if (!isEDown)
+        {
+            SetHeldObject(null);
+            return;
+        }
+
+        if (justPressed)
+        {
+            var ray = new Ray(camera.Position, camera.Direction);
+
+            if (TryIntersectPhysicsBody(ray, LatibuleEngine.Map.InteractableObjects, out var hitObject, out var hitPoint)
+                && Vector3.Distance(camera.Position, hitPoint) <= InteractRange)
+            {
+                if (hitObject != null) SetHeldObject(hitObject);
+            }
+        }
+
+        if (HeldObject == null) return;
+        var bodyId = HeldObject.PhysicsBodyID;
+
+        if (Input.IsMouseWheelDown()) holdDistance -= 0.1f;
+        if (Input.IsMouseWheelUp()) holdDistance += 0.1f;
+        
+        var target = camera.Position + camera.Direction * holdDistance;
+        var offset = target - HeldObject.Transform.Position;
+
+        // stuck behind something: let go
+        if (offset.Length > PickupableGameObject.BreakDistance)
+        {
+            SetHeldObject(null);
+            return;
+        }
+
+        var velocity = offset * PickupableGameObject.FollowStrength;
+        if (velocity.Length > PickupableGameObject.MaxHoldSpeed)
+            velocity = velocity.Normalized() * PickupableGameObject.MaxHoldSpeed;
+
+        // turn toward the player
+        var toCamera = camera.Position - HeldObject.Transform.Position;
+        var yaw = MathF.Atan2(toCamera.X, toCamera.Z) + MathF.PI;
+        var targetRotation = NQuaternion.CreateFromAxisAngle(NVector3.UnitY, yaw);
+        var delta = targetRotation * NQuaternion.Conjugate(bodyInterface.GetRotation(bodyId.Value));
+        if (delta.W < 0) delta = NQuaternion.Negate(delta); // take the short way round
+
+        var axis = new NVector3(delta.X, delta.Y, delta.Z);
+        var sinHalf = axis.Length();
+        var angularVelocity = sinHalf > 0.0001f
+            ? axis / sinHalf * (2f * MathF.Atan2(sinHalf, delta.W) * PickupableGameObject.RotationStrength)
+            : NVector3.Zero;
+
+        bodyInterface.ActivateBody(bodyId.Value);
+        bodyInterface.SetLinearAndAngularVelocity(bodyId.Value, velocity.ToNumerics(), angularVelocity);
+    }
+
+    private void SetHeldObject(GameObject? heldObject)
+    {
+        holdDistance = 3f;
+        if (HeldObject?.PhysicsBodyID is not { } bodyId)
+        {
+            HeldObject = heldObject;
+            return;
+        }
+
+        var bodyInterface = LatibuleEngine.Physics.BodyInterface;
+        bodyInterface.SetObjectLayer(bodyId, heldObject != null ? JoltPhysics.Layers.Held : JoltPhysics.Layers.Moving);
+        bodyInterface.SetGravityFactor(bodyId, heldObject != null ? 0f : 1f);
+        bodyInterface.ActivateBody(bodyId);
+        HeldObject = heldObject;
+    }
+
+    private static bool TryIntersectPhysicsBody(
+        Ray rayInput,
+        IEnumerable<GameObject> objects,
+        out GameObject? hitObject,
+        out Vector3 hitPoint
+    )
+    {
+        hitObject = null;
+        hitPoint = Vector3.Zero;
+
+        var physicsSystem = LatibuleEngine.Physics.PhysicsSystem;
+        var directionWithLength = Vector3.Normalize(rayInput.Direction) * 1000f;
+        var ray = new JoltPhysicsSharp.Ray(rayInput.Position.ToNumerics(), directionWithLength.ToNumerics());
+
+        using var bodyFilter = new IgnoreBodyFilter(LatibuleGame.Player.Body.BodyID);
+
+        var hasHit = physicsSystem.NarrowPhaseQuery.CastRay(
+            ray,
+            out var hitResult,
+            null,
+            null,
+            bodyFilter
+        );
+
+        switch (hasHit)
+        {
+            case false:
+                return false;
+            case true:
+            {
+                var hitFraction = hitResult.Fraction;
+                var intersectionPoint = ray.GetPointOnRay(hitFraction);
+
+                hitPoint = intersectionPoint.ToOpenTK();
+                break;
+            }
+        }
+
+        // this is where we get what object has the bodyid we hit
+        // (there should be a key value dictionary in the future with bodyid as key and gameobject as value to speed this up)
+        foreach (var obj in objects)
+        {
+            var bodyId = obj.PhysicsBodyID;
+            if (bodyId is null)
+                continue;
+
+            if (bodyId.Value != hitResult.BodyID) continue;
+            hitObject = obj;
+            return true;
+        }
+
+        return hitObject is not null;
     }
 
     private void ApplyMovementInput(float deltaTime)

@@ -27,6 +27,8 @@ public class JoltPhysics : IDisposable
     {
         public static readonly ObjectLayer NonMoving = 0;
         public static readonly ObjectLayer Moving = 1;
+        public static readonly ObjectLayer Held = 2;
+        public static readonly ObjectLayer Player = 3;
     }
 
     protected static class BroadPhaseLayers
@@ -223,17 +225,22 @@ public class JoltPhysics : IDisposable
 
     protected virtual void SetupCollisionFiltering()
     {
-        // We use only 2 layers: one for non-moving objects and one for moving objects
-        ObjectLayerPairFilterTable objectLayerPairFilter = new(2);
+        ObjectLayerPairFilterTable objectLayerPairFilter = new(4);
         objectLayerPairFilter.EnableCollision(Layers.NonMoving, Layers.Moving);
         objectLayerPairFilter.EnableCollision(Layers.Moving, Layers.Moving);
+        objectLayerPairFilter.EnableCollision(Layers.Player, Layers.NonMoving);
+        objectLayerPairFilter.EnableCollision(Layers.Player, Layers.Moving);
+        objectLayerPairFilter.EnableCollision(Layers.Held, Layers.NonMoving);
+        objectLayerPairFilter.EnableCollision(Layers.Held, Layers.Moving);
 
-        // We use a 1-to-1 mapping between object layers and broadphase layers
-        BroadPhaseLayerInterfaceTable broadPhaseLayerInterface = new(2, 2);
+        BroadPhaseLayerInterfaceTable broadPhaseLayerInterface = new(4, 2);
         broadPhaseLayerInterface.MapObjectToBroadPhaseLayer(Layers.NonMoving, BroadPhaseLayers.NonMoving);
         broadPhaseLayerInterface.MapObjectToBroadPhaseLayer(Layers.Moving, BroadPhaseLayers.Moving);
+        broadPhaseLayerInterface.MapObjectToBroadPhaseLayer(Layers.Held, BroadPhaseLayers.Moving);
+        broadPhaseLayerInterface.MapObjectToBroadPhaseLayer(Layers.Player, BroadPhaseLayers.Moving);
 
-        ObjectVsBroadPhaseLayerFilterTable objectVsBroadPhaseLayerFilter = new(broadPhaseLayerInterface, 2, objectLayerPairFilter, 2);
+        ObjectVsBroadPhaseLayerFilterTable objectVsBroadPhaseLayerFilter =
+            new(broadPhaseLayerInterface, 2, objectLayerPairFilter, 4);
 
         _settings.ObjectLayerPairFilter = objectLayerPairFilter;
         _settings.BroadPhaseLayerInterface = broadPhaseLayerInterface;

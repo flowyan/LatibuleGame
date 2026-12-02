@@ -82,10 +82,10 @@ public class DevConsole
             .ToList();
 
         // Load console commands from the calling assembly
-        // foreach (var consoleCommand in Assembly.GetCallingAssembly().GetTypes()
-        //              .Where(t => t.GetInterfaces().Contains(typeof(ICommand)))
-        //              .Select(t => Activator.CreateInstance(t) as ICommand)
-        //              .ToList()) ConsoleCommands.Add(consoleCommand);
+        foreach (var consoleCommand in Assembly.GetEntryAssembly().GetTypes()
+                     .Where(t => t.GetInterfaces().Contains(typeof(ICommand)))
+                     .Select(t => Activator.CreateInstance(t) as ICommand)
+                     .ToList()) ConsoleCommands.Add(consoleCommand);
 
         Logger.LogInfo($"Loaded {ConsoleCommands.Count} console commands.");
     }

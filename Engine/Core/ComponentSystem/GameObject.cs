@@ -129,6 +129,11 @@ public class GameObject : IDisposable
         return $"({GetHashCode()}) {GetType().Name} at ({Transform.Position.X},{Transform.Position.Y},{Transform.Position.Z})";
     }
 
+    public string Name()
+    {
+        return $"{GetType().Name}";
+    }
+    
     public string EditorName()
     {
         return $"{GetType().Name} ({GetHashCode()})";

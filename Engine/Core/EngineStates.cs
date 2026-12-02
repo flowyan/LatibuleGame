@@ -6,6 +6,7 @@ namespace Engine.Core;
 public static class EngineStates
 {
     public static bool MouseLookLocked { get; set; } = false;
+    public static bool IgnoreInput {get; set;} = false;
     public static EngineAppWindow GameWindow { get; set; } = null!;
 
     // Debug related

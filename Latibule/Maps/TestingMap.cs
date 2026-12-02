@@ -91,6 +91,8 @@ public static class TestingMap
         world.AddObject(new Maxwell { Transform = { Position = new Vector3(-2, 0.5f, 8.5f) } });
         world.AddObject(new Maxwell(true) { Transform = { Position = new Vector3(0, 0.5f, 8.5f) } });
         world.AddObject(new Maxwell { Transform = { Position = new Vector3(2, 0.5f, 8.5f) } });
+        
+        world.AddObject(new PickupableMaxwell { Transform = { Position = new Vector3(0, 0.5f, 3f) } });
 
         // world.AddObject(new GameObject { Transform = { Position = new Vector3(50, 0, 0), Scale = new Vector3(0.01f) } }.WithComponents(
         //     new ShaderComponent(meshShader),
